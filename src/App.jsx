@@ -586,9 +586,9 @@ export default function App() {
               <div className="md:w-4/5 lg:w-3/4">
                 <h6
                   className="font-mono font-medium uppercase text-sm tracking-wider relative pt-4 mb-5 dark:text-white before:content-['//'] before:pr-2 after:content-[attr(data-backdrop-text)] after:absolute after:top-0 after:left-0 after:font-poppins after:font-bold after:uppercase after:text-4xl after:opacity-15"
-                  data-backdrop-text="Portfolio"
+                  data-backdrop-text="Projects"
                 >
-                  Portfolio
+                  Projects
                 </h6>
                 <h2 className="text-3xl lg:text-4xl font-poppins font-semibold mb-3 lg:mb-4 dark:text-white">
                   My Latest Works
@@ -714,9 +714,9 @@ export default function App() {
               <div className="md:w-4/5 lg:w-3/4">
                 <h6
                   className="font-mono font-medium uppercase text-sm tracking-wider relative pt-4 mb-5 dark:text-white before:content-['//'] before:pr-2 after:content-[attr(data-backdrop-text)] after:absolute after:top-0 after:left-0 after:font-poppins after:font-bold after:uppercase after:text-4xl after:opacity-15"
-                  data-backdrop-text="Services"
+                  data-backdrop-text="Skills"
                 >
-                  Services
+                  SKills
                 </h6>
                 <h2 className="text-3xl lg:text-4xl font-poppins font-semibold mb-3 lg:mb-4 dark:text-white">
                   What I Do &amp; Core Competencies
@@ -756,7 +756,7 @@ export default function App() {
               {/* Structured Technical Skills Matrix for HR & Tech Leads */}
               <div className="mt-10 pt-8 border-t border-black/15 dark:border-white/15 border-dashed">
                 <h3 className="font-poppins font-semibold text-2xl mb-6 dark:text-white">
-                  Technical Skills &amp; Tooling Matrix
+                  Technical Skills
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {skillCategories.map((group) => (
@@ -795,9 +795,9 @@ export default function App() {
                 <div className="md:w-4/5 lg:w-3/4">
                   <h6
                     className="font-mono font-medium uppercase text-sm tracking-wider relative pt-4 mb-5 dark:text-white before:content-['//'] before:pr-2 after:content-[attr(data-backdrop-text)] after:absolute after:top-0 after:left-0 after:font-poppins after:font-bold after:uppercase after:text-4xl after:opacity-15"
-                    data-backdrop-text="Resume"
+                    data-backdrop-text="Qualifications"
                   >
-                    Resume
+                    Qualifications
                   </h6>
                   <h2 className="text-3xl lg:text-4xl font-poppins font-semibold mb-3 lg:mb-4 dark:text-white">
                     Education &amp; Experience
@@ -903,7 +903,7 @@ export default function App() {
                   className="font-mono font-medium uppercase text-sm tracking-wider relative pt-4 dark:text-white before:content-['//'] before:pr-2 after:content-[attr(data-backdrop-text)] after:absolute after:top-0 after:left-0 after:font-poppins after:font-bold after:uppercase after:text-4xl after:opacity-15"
                   data-backdrop-text="Achievements"
                 >
-                  Honours &amp; Awards
+                  Achievements
                 </h6>
                 <ul className="space-x-1.5 flex">
                   <li
@@ -1064,7 +1064,7 @@ export default function App() {
                   className="font-mono font-medium uppercase text-sm tracking-wider relative pt-4 mb-5 dark:text-white before:content-['//'] before:pr-2 after:content-[attr(data-backdrop-text)] after:absolute after:top-0 after:left-0 after:font-poppins after:font-bold after:uppercase after:text-4xl after:opacity-15"
                   data-backdrop-text="Contact"
                 >
-                  Get in touch
+                  Contact
                 </h6>
                 <h2 className="text-3xl lg:text-4xl font-poppins font-semibold mb-3 lg:mb-4 dark:text-white">
                   Let&apos;s Connect
@@ -1100,16 +1100,6 @@ export default function App() {
                     >
                       <i className="bi bi-geo-alt pe-1.5"></i>
                       Address: {personalData.address}
-                    </a>
-                  </li>
-                  <li className="list-none inline-block px-4 py-2 border border-black/20 border-dashed rounded-full me-2 text-pColor hover:text-black transition ease-linear duration-100 dark:text-white/70 dark:border-white/20 dark:hover:text-white text-sm">
-                    <a
-                      href="https://www.linkedin.com/in/abishek-pranav-s-a-110698242/"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <i className="bi bi-linkedin pe-1.5"></i>
-                      linkedin.com/in/abishekpranav
                     </a>
                   </li>
                 </ul>
