@@ -136,3 +136,159 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Modern editorial system: fluid type, adaptive color and layered surfaces. */
+@property --avatar-orbit {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  color-scheme: light;
+  --accent: #0f766e;
+  --accent-bright: #0d9488;
+  --accent-wash: rgb(15 118 110 / 8%);
+  --surface-edge: rgb(17 19 21 / 12%);
+  --surface-glow: rgb(15 118 110 / 4%);
+}
+
+.dark {
+  color-scheme: dark;
+  --accent: #5eead4;
+  --accent-bright: #2dd4bf;
+  --accent-wash: rgb(94 234 212 / 12%);
+  --surface-edge: rgb(255 255 255 / 12%);
+  --surface-glow: rgb(94 234 212 / 7%);
+}
+
+@supports (color: color-mix(in srgb, white, black)) {
+  :root {
+    --accent-wash: color-mix(in srgb, var(--accent) 8%, transparent);
+    --surface-edge: color-mix(in srgb, #111315 12%, transparent);
+    --surface-glow: color-mix(in srgb, var(--accent) 4%, transparent);
+  }
+
+  .dark {
+    --accent-wash: color-mix(in srgb, var(--accent) 12%, transparent);
+    --surface-edge: color-mix(in srgb, white 12%, transparent);
+    --surface-glow: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: clamp(5.5rem, 9vh, 7rem);
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at 8% 0%, var(--surface-glow), transparent 34rem),
+    radial-gradient(ellipse at 92% 28%, var(--accent-wash), transparent 28rem);
+  background-attachment: fixed;
+  text-wrap: pretty;
+}
+
+.section {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--surface-edge);
+  background-image:
+    linear-gradient(140deg, var(--surface-glow), transparent 45%),
+    radial-gradient(ellipse at 100% 0%, var(--accent-wash), transparent 24rem);
+  transition:
+    border-color 220ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms ease;
+}
+
+.section h2 {
+  font-size: clamp(1.75rem, 1.32rem + 1.2vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.section > div > h6[data-backdrop-text]::after {
+  color: var(--accent);
+  opacity: 0.12;
+}
+
+.section-link.active {
+  color: var(--accent);
+}
+
+.section-link.active .nav-circle::before {
+  border-color: var(--accent);
+}
+
+.avatar-frame::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border-top-color: var(--accent-bright);
+  border-radius: 9999px;
+  animation: avatar-orbit 18s linear infinite;
+}
+
+.avatar-frame img {
+  box-shadow: 0 16px 44px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.portfolio-item {
+  border-color: var(--surface-edge);
+  box-shadow: 0 1px 0 color-mix(in srgb, white 35%, transparent) inset;
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 240ms ease;
+}
+
+.portfolio-item:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.filter button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-wash);
+}
+
+.dialog-panel {
+  max-height: min(90vh, 56rem);
+  max-height: min(90dvh, 56rem);
+  overscroll-behavior: contain;
+}
+
+.toggle-menu {
+  height: 100vh;
+  height: 100dvh;
+  padding-bottom: max(3rem, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+
+:where(a, button, input, textarea):focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 4px;
+}
+
+@keyframes avatar-orbit {
+  to { --avatar-orbit: 360deg; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .section:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 26%, var(--surface-edge));
+  }
+
+  .portfolio-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 42px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .avatar-frame::before { animation: none; }
+}

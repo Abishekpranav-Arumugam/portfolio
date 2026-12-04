@@ -471,7 +471,7 @@ export default function App() {
             >
               <div className="lg:flex lg:space-x-10 items-center">
                 {/* Hero Avatar with Typewriter Pill */}
-                <div className="relative h-fit mb-6 lg:mb-0 flex-shrink-0 mx-auto lg:mx-0 w-fit">
+                  <div className="avatar-frame relative h-fit mb-6 lg:mb-0 flex-shrink-0 mx-auto lg:mx-0 w-fit">
                   <img
                     alt={personalData.fullName}
                     width="256"
@@ -1205,7 +1205,7 @@ export default function App() {
           onClick={() => setSelectedProject(null)}
         >
           <div
-            className="bg-white dark:bg-boxDark max-w-2xl w-full rounded-lg p-6 md:p-8 shadow-sectionBoxShadowHover border border-black/15 dark:border-white/15 border-dashed max-h-[90vh] overflow-y-auto"
+              className="dialog-panel bg-white dark:bg-boxDark max-w-2xl w-full rounded-lg p-6 md:p-8 shadow-sectionBoxShadowHover border border-black/15 dark:border-white/15 border-dashed max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-start mb-4">
