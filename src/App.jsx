@@ -418,7 +418,7 @@ export default function App() {
         <div className="space-y-6 lg:flex lg:space-x-8 lg:space-y-0 xl:space-x-12">
           {/* Left Sticky Navigation Sidebar */}
           <div className="z-10 sticky top-2 lg:top-6 lg:h-fit lg:w-1/4 bg-black/90 dark:bg-boxDark backdrop-blur-[5px] rounded-lg px-4 py-3 lg:bg-black lg:px-8 lg:py-5 xl:px-10 xl:py-7 lg:backdrop-blur-none shadow-sectionBoxShadow">
-            <ul className="font-mono font-normal uppercase text-sm tracking-wider text-center lg:text-left space-x-2 sm:space-x-4 lg:space-x-0">
+            <ul className="flex flex-wrap justify-center gap-1 sm:gap-2 font-mono font-normal uppercase text-sm tracking-wider text-center lg:block lg:text-left lg:space-x-0 lg:gap-0">
               {navItems.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
@@ -426,7 +426,7 @@ export default function App() {
                     <a
                       href={`#${item.id}`}
                       onClick={() => setActiveSection(item.id)}
-                      className={`section-link group inline-flex justify-center items-center lg:block lg:justify-normal relative w-9 h-9 border border-transparent border-dashed rounded-full lg:w-auto lg:h-auto lg:border-none lg:rounded-none text-white/70 py-3 transition ease-linear duration-100 hover:text-white ${
+                      className={`section-link group inline-flex justify-center items-center lg:block lg:justify-normal relative w-8 h-8 sm:w-9 sm:h-9 border border-transparent border-dashed rounded-full lg:w-auto lg:h-auto lg:border-none lg:rounded-none text-white/70 py-3 transition ease-linear duration-100 hover:text-white ${
                         isActive ? 'active' : ''
                       }`}
                     >
@@ -604,16 +604,19 @@ export default function App() {
                   {categories.map((cat) => {
                     const active = selectedFilter === cat;
                     return (
-                      <li
-                        key={cat}
-                        onClick={() => setSelectedFilter(cat)}
-                        className={`list-none inline-block font-mono text-sm px-4 py-2 border border-black border-dashed rounded-full transition ease-linear duration-100 cursor-pointer dark:border-white ${
-                          active
-                            ? 'bg-black text-white dark:bg-white dark:text-black'
-                            : 'hover:bg-black hover:text-white dark:text-white dark:hover:bg-white dark:hover:text-black'
-                        }`}
-                      >
-                        {cat === 'all' ? 'Show All' : cat}
+                      <li key={cat} className="list-none">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedFilter(cat)}
+                          aria-pressed={active}
+                          className={`font-mono text-sm px-4 py-2 border border-black border-dashed rounded-full transition ease-linear duration-100 dark:border-white ${
+                            active
+                              ? 'bg-black text-white dark:bg-white dark:text-black'
+                              : 'hover:bg-black hover:text-white dark:text-white dark:hover:bg-white dark:hover:text-black'
+                          }`}
+                        >
+                          {cat === 'all' ? 'Show All' : cat}
+                        </button>
                       </li>
                     );
                   })}
@@ -626,9 +629,11 @@ export default function App() {
                       key={project.id}
                       className="portfolio-item flex flex-col bg-bodyBg/60 dark:bg-black/40 rounded-lg overflow-hidden border border-black/10 dark:border-white/10 border-dashed"
                     >
-                      <div
+                      <button
+                        type="button"
                         onClick={() => setSelectedProject(project)}
-                        className="relative overflow-hidden group cursor-pointer h-64 sm:h-72 after:content-[''] after:absolute after:top-0 after:left-0 after:w-full after:h-full after:bg-gradient-to-t after:from-black/80 after:via-black/35 after:to-transparent after:opacity-90 hover:after:opacity-100 after:transition after:ease-out after:duration-[160ms]"
+                        aria-label={`View details for ${project.title}`}
+                        className="relative block w-full overflow-hidden group cursor-pointer h-64 sm:h-72 text-left after:content-[''] after:absolute after:top-0 after:left-0 after:w-full after:h-full after:bg-gradient-to-t after:from-black/80 after:via-black/35 after:to-transparent after:opacity-90 hover:after:opacity-100 after:transition after:ease-out after:duration-[160ms]"
                       >
                         <img
                           alt={project.title}
@@ -646,7 +651,7 @@ export default function App() {
                             {project.title}
                           </h3>
                         </div>
-                      </div>
+                      </button>
 
                       {/* Structured HR / Tech Lead Summary Bar */}
                       <div className="p-5 flex-1 flex flex-col justify-between">
