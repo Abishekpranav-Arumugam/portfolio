@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   personalData,
   projectsData,
@@ -11,6 +11,7 @@ import {
 } from './data/portfolioData';
 
 export default function App() {
+  const motionRootRef = useRef(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -51,6 +52,62 @@ export default function App() {
 
     return () => clearTimeout(timer);
   }, []);
+
+  // Reveal content as it enters the viewport, including cards added by filters.
+  useEffect(() => {
+    if (!isLoaded || !motionRootRef.current) return undefined;
+
+    const root = motionRootRef.current;
+    const revealAll = () => {
+      root.querySelectorAll('[data-reveal]').forEach((element) => {
+        element.dataset.visible = 'true';
+      });
+    };
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      revealAll();
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.dataset.visible = 'true';
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    const observeUnrevealed = (scope) => {
+      if (scope.matches?.('[data-reveal]:not([data-visible])')) {
+        observer.observe(scope);
+      }
+      scope
+        .querySelectorAll?.('[data-reveal]:not([data-visible])')
+        .forEach((element) => observer.observe(element));
+    };
+
+    observeUnrevealed(root);
+    const mutations = new MutationObserver((records) => {
+      records.forEach((record) => {
+        record.addedNodes.forEach((node) => {
+          if (node.nodeType === Node.ELEMENT_NODE) observeUnrevealed(node);
+        });
+      });
+    });
+    mutations.observe(root, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+    };
+  }, [isLoaded]);
 
   // Toggle dark/light theme
   const toggleTheme = () => {
@@ -211,7 +268,10 @@ export default function App() {
   };
 
   return (
-    <div className={isLoaded ? 'loaded' : ''}>
+    <div
+      ref={motionRootRef}
+      className={isLoaded ? 'loaded motion-ready' : ''}
+    >
       {/* Preloader matching Gray Template */}
       <div
         className={`preloader z-30 fixed top-0 left-0 bg-black w-full h-full text-center transition-all ease-out duration-500 ${
@@ -406,7 +466,10 @@ export default function App() {
             </div>
 
             <div className="py-7 lg:order-1">
-              <h1 className="text-5xl xl:text-7xl font-poppins font-semibold dark:text-white">
+              <h1
+                data-reveal="from-left"
+                className="text-5xl xl:text-7xl font-poppins font-semibold dark:text-white"
+              >
                 {personalData.firstName}{' '}
                 <span className="stroke-text">{personalData.lastName}</span>
               </h1>
@@ -467,11 +530,15 @@ export default function App() {
             {/* ==================== ABOUT ME SECTION ==================== */}
             <div
               id="about"
+              data-reveal="section"
               className="section bg-white dark:bg-boxDark rounded-lg px-6 py-8 md:px-8 md:py-10 lg:p-12 shadow-sectionBoxShadow hover:shadow-sectionBoxShadowHover transition ease-out duration-[160ms]"
             >
               <div className="lg:flex lg:space-x-10 items-center">
                 {/* Hero Avatar with Typewriter Pill */}
-                  <div className="avatar-frame relative h-fit mb-6 lg:mb-0 flex-shrink-0 mx-auto lg:mx-0 w-fit">
+                  <div
+                    data-reveal="from-left"
+                    className="avatar-frame relative h-fit mb-6 lg:mb-0 flex-shrink-0 mx-auto lg:mx-0 w-fit"
+                  >
                   <img
                     alt={personalData.fullName}
                     width="256"
@@ -486,7 +553,7 @@ export default function App() {
                 </div>
 
                 {/* About Content */}
-                <div>
+                <div data-reveal="from-right">
                   <h6
                     className="font-mono font-medium uppercase text-sm tracking-wider relative pt-4 mb-5 dark:text-white before:content-['//'] before:pr-2 after:content-[attr(data-backdrop-text)] after:absolute after:top-0 after:left-0 after:font-poppins after:font-bold after:uppercase after:text-4xl after:opacity-15"
                     data-backdrop-text="About Me"
@@ -558,8 +625,13 @@ export default function App() {
 
               {/* 3 Stroked Counters Row */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-8 pt-6 border-t border-black/10 dark:border-white/10 border-dashed">
-                {personalData.counters.map((item) => (
-                  <div key={item.label} className="flex items-center">
+                {personalData.counters.map((item, index) => (
+                  <div
+                    key={item.label}
+                    data-reveal="item"
+                    style={{ '--reveal-delay': `${index * 90}ms` }}
+                    className="flex items-center"
+                  >
                     <div className="pe-3">
                       <h1 className="font-mono font-semibold text-5xl xl:text-6xl stroke-text">
                         <span>{item.value}</span>
@@ -581,6 +653,7 @@ export default function App() {
             {/* ==================== PORTFOLIO / PROJECTS SECTION ==================== */}
             <div
               id="portfolio"
+              data-reveal="section"
               className="section bg-white dark:bg-boxDark rounded-lg px-6 py-8 md:px-8 md:py-10 lg:p-12 shadow-sectionBoxShadow hover:shadow-sectionBoxShadowHover transition ease-out duration-[160ms]"
             >
               <div className="md:w-4/5 lg:w-3/4">
@@ -624,9 +697,11 @@ export default function App() {
 
                 {/* Portfolio Grid matching Gray Template */}
                 <div className="portfolio-grid grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
-                  {filteredProjects.map((project) => (
+                  {filteredProjects.map((project, index) => (
                     <div
                       key={project.id}
+                      data-reveal="item"
+                      style={{ '--reveal-delay': `${Math.min(index, 5) * 75}ms` }}
                       className="portfolio-item flex flex-col bg-bodyBg/60 dark:bg-black/40 rounded-lg overflow-hidden border border-black/10 dark:border-white/10 border-dashed"
                     >
                       <button
@@ -714,6 +789,7 @@ export default function App() {
             {/* ==================== SERVICES & TECHNICAL SKILLS SECTION ==================== */}
             <div
               id="services"
+              data-reveal="section"
               className="section bg-white dark:bg-boxDark rounded-lg px-6 py-8 md:px-8 md:py-10 lg:p-12 shadow-sectionBoxShadow hover:shadow-sectionBoxShadowHover transition ease-out duration-[160ms]"
             >
               <div className="md:w-4/5 lg:w-3/4">
@@ -733,10 +809,12 @@ export default function App() {
 
               {/* Gray Template Numbered Services List */}
               <div className="mt-6 lg:mt-10 divide-y divide-dashed divide-black/20 dark:divide-white/20">
-                {servicesData.map((service) => (
+                {servicesData.map((service, index) => (
                   <div
                     key={service.number}
-                    className="md:flex py-6 lg:py-8 space-y-2.5 md:space-y-0 items-start"
+                    data-reveal="item"
+                    style={{ '--reveal-delay': `${index * 85}ms` }}
+                    className="service-row md:flex py-6 lg:py-8 space-y-2.5 md:space-y-0 items-start"
                   >
                     <div className="md:min-w-[90px]">
                       <span className="font-mono font-semibold text-5xl stroke-text">
@@ -764,10 +842,12 @@ export default function App() {
                   Technical Skills
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {skillCategories.map((group) => (
+                  {skillCategories.map((group, index) => (
                     <div
                       key={group.category}
-                      className="p-5 rounded-lg border border-black/20 dark:border-white/20 border-dashed bg-bodyBg/40 dark:bg-black/30"
+                      data-reveal="item"
+                      style={{ '--reveal-delay': `${Math.min(index, 4) * 70}ms` }}
+                      className="skill-category p-5 rounded-lg border border-black/20 dark:border-white/20 border-dashed bg-bodyBg/40 dark:bg-black/30"
                     >
                       <div className="flex items-center space-x-2.5 mb-3 dark:text-white">
                         <i className={`bi ${group.icon} text-lg`}></i>
@@ -794,6 +874,7 @@ export default function App() {
             {/* ==================== RESUME: EDUCATION & EXPERIENCE SECTION ==================== */}
             <div
               id="resume"
+              data-reveal="section"
               className="section bg-white dark:bg-boxDark rounded-lg px-6 py-8 md:px-8 md:py-10 lg:p-12 shadow-sectionBoxShadow hover:shadow-sectionBoxShadowHover transition ease-out duration-[160ms]"
             >
               <div className="md:flex md:items-end md:justify-between">
@@ -826,7 +907,7 @@ export default function App() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 lg:gap-10 mt-6 lg:mt-12">
                 {/* Education Timeline Column */}
-                <div className="relative pl-5 space-y-7 before:content-[''] before:absolute before:top-0 before:left-0 before:w-[1px] before:h-full before:border-l before:border-black/20 dark:before:border-white/20 before:border-dashed">
+                <div data-reveal="timeline" className="timeline-track relative pl-5 space-y-7 before:content-[''] before:absolute before:top-0 before:left-0 before:w-[1px] before:h-full before:border-l before:border-black/20 dark:before:border-white/20 before:border-dashed">
                   <div className="text-3xl dark:text-white flex items-center space-x-3">
                     <i className="bi bi-mortarboard"></i>
                     <span className="font-mono text-sm uppercase tracking-wider">
@@ -834,8 +915,13 @@ export default function App() {
                     </span>
                   </div>
 
-                  {educationData.map((edu) => (
-                    <div key={edu.degree} className="group">
+                  {educationData.map((edu, index) => (
+                    <div
+                      key={edu.degree}
+                      data-reveal="item"
+                      style={{ '--reveal-delay': `${index * 100}ms` }}
+                      className="timeline-entry group"
+                    >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="relative inline-block px-4 py-2 rounded-full border border-black/20 dark:border-white/20 border-dashed font-mono font-medium uppercase text-sm tracking-[0.5px] text-pColor dark:text-white/70 group-hover:text-black dark:group-hover:text-white transition ease-linear duration-100 before:content-[''] before:absolute before:top-1/2 before:left-[-20px] before:w-[20px] before:h-[1px] before:border-t before:border-black/20 dark:before:border-white/20 before:border-dashed after:content-[''] after:absolute after:top-1/2 after:left-[-22px] after:-translate-y-1/2 after:bg-black dark:after:bg-white after:w-[5px] after:h-[5px] after:rounded-full">
                           {edu.period}
@@ -865,7 +951,7 @@ export default function App() {
                 </div>
 
                 {/* Experience & Internship Timeline Column */}
-                <div className="relative pl-5 space-y-7 before:content-[''] before:absolute before:top-0 before:left-0 before:w-[1px] before:h-full before:border-l before:border-black/20 dark:before:border-white/20 before:border-dashed">
+                <div data-reveal="timeline" className="timeline-track relative pl-5 space-y-7 before:content-[''] before:absolute before:top-0 before:left-0 before:w-[1px] before:h-full before:border-l before:border-black/20 dark:before:border-white/20 before:border-dashed">
                   <div className="text-3xl dark:text-white flex items-center space-x-3">
                     <i className="bi bi-briefcase"></i>
                     <span className="font-mono text-sm uppercase tracking-wider">
@@ -873,8 +959,13 @@ export default function App() {
                     </span>
                   </div>
 
-                  {experienceData.map((exp) => (
-                    <div key={exp.role} className="group">
+                  {experienceData.map((exp, index) => (
+                    <div
+                      key={exp.role}
+                      data-reveal="item"
+                      style={{ '--reveal-delay': `${index * 100}ms` }}
+                      className="timeline-entry group"
+                    >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="relative inline-block px-4 py-2 rounded-full border border-black/20 dark:border-white/20 border-dashed font-mono font-medium uppercase text-xs sm:text-sm tracking-[0.5px] text-pColor dark:text-white/70 group-hover:text-black dark:group-hover:text-white transition ease-linear duration-100 before:content-[''] before:absolute before:top-1/2 before:left-[-20px] before:w-[20px] before:h-[1px] before:border-t before:border-black/20 dark:before:border-white/20 before:border-dashed after:content-[''] after:absolute after:top-1/2 after:left-[-22px] after:-translate-y-1/2 after:bg-black dark:after:bg-white after:w-[5px] after:h-[5px] after:rounded-full">
                           {exp.period}
@@ -901,6 +992,7 @@ export default function App() {
             {/* ==================== ACHIEVEMENTS & HONOURS SECTION (Gray Testimonial Style) ==================== */}
             <div
               id="testimonial"
+              data-reveal="section"
               className="section bg-white dark:bg-boxDark rounded-lg px-6 py-8 md:px-8 md:py-10 lg:p-12 shadow-sectionBoxShadow hover:shadow-sectionBoxShadowHover transition ease-out duration-[160ms]"
             >
               <div className="flex justify-between items-center">
@@ -930,9 +1022,11 @@ export default function App() {
 
               {/* Featured 2-Column Carousel Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
-                {visibleAchievements.map((ach) => (
+                {visibleAchievements.map((ach, index) => (
                   <div
                     key={ach.id}
+                    data-reveal="item"
+                    style={{ '--reveal-delay': `${index * 90}ms` }}
                     className="p-6 rounded-lg border border-black/15 dark:border-white/15 border-dashed bg-bodyBg/40 dark:bg-black/30"
                   >
                     <div className="z-[1] relative pt-4 pl-4">
@@ -978,6 +1072,8 @@ export default function App() {
                   {achievementsData.map((item, idx) => (
                     <button
                       key={item.id}
+                      data-reveal="item"
+                      style={{ '--reveal-delay': `${Math.min(idx, 4) * 55}ms` }}
                       onClick={() => setAchievementIndex(idx)}
                       className={`text-left px-4 py-3 rounded-lg border border-dashed transition flex items-center space-x-3 ${
                         idx === achievementIndex
@@ -1003,6 +1099,7 @@ export default function App() {
             {/* ==================== CERTIFICATIONS SECTION (Gray Blog Card Style) ==================== */}
             <div
               id="blog"
+              data-reveal="section"
               className="section bg-white dark:bg-boxDark rounded-lg px-6 py-8 md:px-8 md:py-10 lg:p-12 shadow-sectionBoxShadow hover:shadow-sectionBoxShadowHover transition ease-out duration-[160ms]"
             >
               <div className="md:w-4/5 lg:w-3/4">
@@ -1021,9 +1118,11 @@ export default function App() {
               </div>
 
               <div className="mt-6 lg:mt-12 space-y-8 md:space-y-6">
-                {certificationsData.map((cert) => (
+                {certificationsData.map((cert, index) => (
                   <div
                     key={cert.id}
+                    data-reveal="item"
+                    style={{ '--reveal-delay': `${index * 100}ms` }}
                     className="md:flex md:items-center p-4 rounded-lg border border-black/10 dark:border-white/10 border-dashed"
                   >
                     <div className="overflow-hidden relative rounded-lg group flex-shrink-0">
@@ -1062,6 +1161,7 @@ export default function App() {
             {/* ==================== CONTACT SECTION ==================== */}
             <div
               id="contact"
+              data-reveal="section"
               className="section bg-white dark:bg-boxDark rounded-lg px-6 py-8 md:px-8 md:py-10 lg:p-12 shadow-sectionBoxShadow hover:shadow-sectionBoxShadowHover transition ease-out duration-[160ms]"
             >
               <div className="md:w-4/5 lg:w-3/4">
