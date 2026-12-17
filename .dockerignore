@@ -1,0 +1,14 @@
+.git
+.gitignore
+.vscode
+.idea
+node_modules
+dist
+dist-ssr
+*.log
+npm-debug.log*
+.env
+.env.*
+!.env.example
+Thumbs.db
+.DS_Store
